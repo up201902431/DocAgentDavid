@@ -1,16 +1,24 @@
 # Copyright (c) Meta Platforms, Inc. and affiliates
-from .base import BaseLLM
-from .openai_llm import OpenAILLM
-from .claude_llm import ClaudeLLM
-from .huggingface_llm import HuggingFaceLLM
-from .gemini_llm import GeminiLLM
-from .factory import LLMFactory
+from importlib import import_module
 
-__all__ = [
-    'BaseLLM',
-    'OpenAILLM',
-    'ClaudeLLM',
-    'HuggingFaceLLM',
-    'GeminiLLM',
-    'LLMFactory'
-] 
+_EXPORTS = {
+    "BaseLLM": ".base",
+    "OpenAILLM": ".openai_llm",
+    "ClaudeLLM": ".claude_llm",
+    "HuggingFaceLLM": ".huggingface_llm",
+    "GeminiLLM": ".gemini_llm",
+    "LLMFactory": ".factory",
+}
+
+__all__ = list(_EXPORTS)
+
+
+def __getattr__(name):
+    module_name = _EXPORTS.get(name)
+    if module_name is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+    module = import_module(module_name, __name__)
+    value = getattr(module, name)
+    globals()[name] = value
+    return value

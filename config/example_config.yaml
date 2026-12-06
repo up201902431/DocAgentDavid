@@ -40,6 +40,15 @@ llm:
   # max_output_tokens: 4096
   # max_input_tokens: 32000
 
+  # Option 5: DeepSeek (OpenAI-compatible API)
+  # type: "openai"
+  # api_key: ""  # Or set DEEPSEEK_API_KEY in the environment
+  # base_url: "https://api.deepseek.com"
+  # model: "deepseek-chat"
+  # temperature: 0.1
+  # max_output_tokens: 4096
+  # max_input_tokens: 64000
+
 # Rate limit settings for different LLM providers
 # These are default values - adjust based on your specific API tier
 rate_limits:

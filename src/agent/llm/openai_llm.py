@@ -12,7 +12,8 @@ class OpenAILLM(BaseLLM):
         self,
         api_key: str,
         model: str,
-        rate_limits: Optional[Dict[str, Any]] = None
+        rate_limits: Optional[Dict[str, Any]] = None,
+        base_url: Optional[str] = None
     ):
         """Initialize OpenAI LLM.
         
@@ -21,7 +22,7 @@ class OpenAILLM(BaseLLM):
             model: Model identifier (e.g., "gpt-4", "gpt-3.5-turbo")
             rate_limits: Optional dictionary with rate limit settings
         """
-        self.client = openai.OpenAI(api_key=api_key)
+        self.client = openai.OpenAI(api_key=api_key, base_url=base_url)
         self.model = model
         
         try:

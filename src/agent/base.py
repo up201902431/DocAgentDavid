@@ -48,8 +48,13 @@ class BaseAgent(ABC):
         llm_config = agent_config if agent_config else config.get("llm", {})
         
         # Verify api_key is provided in config
-        if ("api_key" not in llm_config or not llm_config["api_key"]) and (llm_config["type"] not in ["huggingface", "local"]):
-            raise ValueError("API key must be specified directly in the config file")
+        if (
+            not LLMFactory.get_api_key(llm_config)
+            and llm_config["type"] not in ["huggingface", "local"]
+        ):
+            raise ValueError(
+                "API key must be specified in the config file or provider environment variable"
+            )
 
         # Extract LLM parameters
         llm_params = {

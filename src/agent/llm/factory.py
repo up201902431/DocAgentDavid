@@ -1,16 +1,30 @@
 # Copyright (c) Meta Platforms, Inc. and affiliates
 from typing import Dict, Any, Optional
 from pathlib import Path
+import os
 import yaml
 
 from .base import BaseLLM
-from .openai_llm import OpenAILLM
-from .claude_llm import ClaudeLLM
-from .huggingface_llm import HuggingFaceLLM
-from .gemini_llm import GeminiLLM
 
 class LLMFactory:
     """Factory class for creating LLM instances."""
+
+    @staticmethod
+    def get_api_key(config: Dict[str, Any]) -> Optional[str]:
+        """Resolve an API key from config or the provider's environment variable."""
+        api_key = config.get("api_key")
+        if api_key:
+            return api_key
+
+        if config.get("type", "").lower() == "openai":
+            env_var = (
+                "DEEPSEEK_API_KEY"
+                if "deepseek" in (config.get("base_url") or "").lower()
+                else "OPENAI_API_KEY"
+            )
+            return os.environ.get(env_var)
+
+        return None
     
     @staticmethod
     def create_llm(config: Dict[str, Any]) -> BaseLLM:
@@ -50,24 +64,33 @@ class LLMFactory:
                 rate_limits = provider_limits
         
         if llm_type == "openai":
+            from .openai_llm import OpenAILLM
+
             return OpenAILLM(
-                api_key=config["api_key"],
+                api_key=LLMFactory.get_api_key(config),
                 model=model,
-                rate_limits=rate_limits
+                rate_limits=rate_limits,
+                base_url=config.get("base_url")
             )
         elif llm_type == "claude":
+            from .claude_llm import ClaudeLLM
+
             return ClaudeLLM(
                 api_key=config["api_key"],
                 model=model,
                 rate_limits=rate_limits
             )
         elif llm_type == "gemini":
+            from .gemini_llm import GeminiLLM
+
             return GeminiLLM(
                 api_key=config["api_key"],
                 model=model,
                 rate_limits=rate_limits
             )
         elif llm_type == "huggingface":
+            from .huggingface_llm import HuggingFaceLLM
+
             return HuggingFaceLLM(
                 model_name=model,
                 device=config.get("device", "cuda"),
